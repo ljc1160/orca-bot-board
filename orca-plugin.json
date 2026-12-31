@@ -1,0 +1,74 @@
+{
+  "manifestVersion": 2,
+  "id": "bot-board",
+  "name": "工作台看板",
+  "version": "0.1.0",
+  "description": "在右侧边栏只读汇总本机所有 Bot 的开放 Items（待你确认、进行中、等待中、计划中）：状态分布、滞留排行、历史趋势，点击任务跳转到 Orca 详情。",
+  "author": {
+    "name": "ljc1160",
+    "url": "https://github.com/ljc1160"
+  },
+  "repository": "https://github.com/ljc1160/orca-bot-board",
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.246"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "board",
+        "title": "工作台看板",
+        "icon": "bar-chart-3",
+        "entry": "src/panel.html",
+        "ui": "html"
+      }
+    ],
+    "settings": [
+      {
+        "key": "refreshSeconds",
+        "title": "自动刷新间隔（秒）",
+        "description": "面板打开时重新读取 Bot Items 的间隔。",
+        "type": "integer",
+        "default": 60,
+        "minimum": 15,
+        "maximum": 3600
+      },
+      {
+        "key": "historyMinutes",
+        "title": "趋势采样间隔（分钟）",
+        "description": "两次趋势快照之间的最小间隔，最多保留 144 条。",
+        "type": "integer",
+        "default": 30,
+        "minimum": 5,
+        "maximum": 720
+      },
+      {
+        "key": "cliPath",
+        "title": "Orca CLI 路径",
+        "description": "留空时依次使用 ORCA_CLI_COMMAND 环境变量或 PATH 中的 orca。",
+        "type": "string",
+        "default": "",
+        "maxLength": 500,
+        "placeholder": "orca"
+      },
+      {
+        "key": "demo",
+        "title": "演示数据",
+        "description": "开启后只显示内置合成演示数据，不调用 orca CLI。",
+        "type": "boolean",
+        "default": false
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "settings:own"
+    }
+  ]
+}
