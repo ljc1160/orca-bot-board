@@ -62,6 +62,7 @@ export type HistoryPoint = {
 export type BoardErrorInfo = { code: string; message: string; hint?: string }
 
 export type BadgeTone = 'needs' | 'warn' | 'bad'
+export type BadgeKey = 'overdue' | 'near' | 'stalled' | 'your_call'
 export type GaugeCls = 'needs' | 'progress' | 'waiting' | 'planned' | 'warn' | 'bad'
 
 export type RowView = {
@@ -75,6 +76,7 @@ export type RowView = {
   ageNum: string
   ageUnit: string
   ageText: string
+  badgeKey: BadgeKey | null
   badgeText: string | null
   badgeTone: BadgeTone | null
   rowCls: '' | 'is-over' | 'is-near'
@@ -101,7 +103,9 @@ export type KpiView = {
   zero: boolean
 }
 
-export type AlertItem = { title: string; detail: string }
+export type AlertKind = 'waiting_overdue' | 'progress_stalled' | 'waiting_near'
+
+export type AlertItem = { title: string; detail: string; kind: AlertKind; ageMs: number }
 
 export type AlertView = { tone: 'bad' | 'warn'; items: AlertItem[] }
 
@@ -118,6 +122,7 @@ export type DwellRow = {
   title: string
   shortTitle: string
   owner: string
+  ageMs: number
   number: number
   href: string | null
   cls: GaugeCls
@@ -339,26 +344,31 @@ function buildRow(it: RawOpenItem, g: GroupDef, now: number, allowLinks: boolean
   const since = itemSince(it, now)
   const ageMs = Math.max(0, now - since)
   const ageH = ageMs / 3600000
+  let badgeKey: BadgeKey | null = null
   let badgeText: string | null = null
   let badgeTone: BadgeTone | null = null
   let rowCls: RowView['rowCls'] = ''
   if (it.status === 'waiting') {
     if (ageMs >= WAIT_TIMEOUT_MS) {
+      badgeKey = 'overdue'
       badgeText = '超时'
       badgeTone = 'bad'
       rowCls = 'is-over'
     } else if (ageMs >= WAIT_NEAR_MS) {
+      badgeKey = 'near'
       badgeText = '临近超时'
       badgeTone = 'warn'
       rowCls = 'is-near'
     }
   } else if (it.status === 'in_progress') {
     if (ageMs > PROGRESS_STALL_MS) {
+      badgeKey = 'stalled'
       badgeText = '停滞'
       badgeTone = 'warn'
       rowCls = 'is-near'
     }
   } else if (it.status === 'needs_you') {
+    badgeKey = 'your_call'
     badgeText = '待拍板'
     badgeTone = 'needs'
   }
@@ -379,6 +389,7 @@ function buildRow(it: RawOpenItem, g: GroupDef, now: number, allowLinks: boolean
     ageNum: compact.num,
     ageUnit: compact.unit,
     ageText,
+    badgeKey,
     badgeText,
     badgeTone,
     rowCls,
@@ -462,19 +473,21 @@ export function buildViewModel(args: BuildViewArgs): BoardView {
 
   const alertItems: AlertItem[] = []
   for (const it of sorted.waiting) {
-    if (now - itemSince(it, now) >= WAIT_TIMEOUT_MS) {
-      alertItems.push({ title: it.title, detail: `等待超时（${formatDurationCn(now - itemSince(it, now))}）` })
+    const age = now - itemSince(it, now)
+    if (age >= WAIT_TIMEOUT_MS) {
+      alertItems.push({ title: it.title, detail: `等待超时（${formatDurationCn(age)}）`, kind: 'waiting_overdue', ageMs: age })
     }
   }
   for (const it of sorted.in_progress) {
-    if (now - (it.lastActivityAt || now) > PROGRESS_STALL_MS) {
-      alertItems.push({ title: it.title, detail: `执行停滞（${formatDurationCn(now - (it.lastActivityAt || now))}）` })
+    const age = now - (it.lastActivityAt || now)
+    if (age > PROGRESS_STALL_MS) {
+      alertItems.push({ title: it.title, detail: `执行停滞（${formatDurationCn(age)}）`, kind: 'progress_stalled', ageMs: age })
     }
   }
   for (const it of sorted.waiting) {
     const age = now - itemSince(it, now)
     if (age >= WAIT_NEAR_MS && age < WAIT_TIMEOUT_MS) {
-      alertItems.push({ title: it.title, detail: `临近超时（${formatDurationCn(age)}）` })
+      alertItems.push({ title: it.title, detail: `临近超时（${formatDurationCn(age)}）`, kind: 'waiting_near', ageMs: age })
     }
   }
   const alerts: AlertView | null =
@@ -530,6 +543,7 @@ export function buildViewModel(args: BuildViewArgs): BoardView {
           title: e.title,
           shortTitle: e.title.length <= 20 ? e.title : `${e.title.slice(0, 19)}…`,
           owner: e.owner,
+          ageMs: e.ageMs,
           number: e.number,
           href: e.href,
           cls: e.cls,

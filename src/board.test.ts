@@ -131,6 +131,7 @@ test('buildViewModel 分组、排序、徽标、告警与图表数据与原看�
   assert.deepEqual(byKey.planned.map((r) => r.number), [9, 8])
 
   const overdue = byKey.waiting[2]
+  assert.equal(overdue.badgeKey, 'overdue')
   assert.equal(overdue.badgeText, '超时')
   assert.equal(overdue.badgeTone, 'bad')
   assert.equal(overdue.rowCls, 'is-over')
@@ -142,21 +143,25 @@ test('buildViewModel 分组、排序、徽标、告警与图表数据与原看�
   assert.equal(overdue.thresholdPct, 50)
 
   const near = byKey.waiting[1]
+  assert.equal(near.badgeKey, 'near')
   assert.equal(near.badgeText, '临近超时')
   assert.equal(near.rowCls, 'is-near')
   assert.equal(near.gaugeCls, 'warn')
 
   const normalWait = byKey.waiting[0]
+  assert.equal(normalWait.badgeKey, null)
   assert.equal(normalWait.badgeText, null)
   assert.equal(normalWait.rowCls, '')
 
   const stalled = byKey.in_progress[1]
+  assert.equal(stalled.badgeKey, 'stalled')
   assert.equal(stalled.badgeText, '停滞')
   assert.equal(stalled.gaugeCls, 'warn')
 
   assert.equal(byKey.in_progress[0].badgeText, null)
 
   const needs = byKey.needs_you[0]
+  assert.equal(needs.badgeKey, 'your_call')
   assert.equal(needs.badgeText, '待拍板')
   assert.equal(needs.badgeTone, 'needs')
   assert.equal(needs.gaugeCls, 'needs')
@@ -167,6 +172,13 @@ test('buildViewModel 分组、排序、徽标、告警与图表数据与原看�
     vm.alerts.items.map((a) => a.title),
     ['等待法务审核', '整理回访记录', '等待沙箱开通']
   )
+  assert.deepEqual(
+    vm.alerts.items.map((a) => a.kind),
+    ['waiting_overdue', 'progress_stalled', 'waiting_near']
+  )
+  assert.equal(vm.alerts.items[0].ageMs, 25 * HOUR)
+  assert.equal(vm.alerts.items[1].ageMs, 5 * HOUR)
+  assert.equal(vm.alerts.items[2].ageMs, 21 * HOUR)
   assert.match(vm.alerts.items[0].detail, /^等待超时/)
   assert.match(vm.alerts.items[1].detail, /^执行停滞/)
   assert.match(vm.alerts.items[2].detail, /^临近超时/)
@@ -185,6 +197,7 @@ test('buildViewModel 分组、排序、徽标、告警与图表数据与原看�
   assert.ok(vm.dwell)
   assert.equal(vm.dwell.rows.length, 5)
   assert.equal(vm.dwell.rows[0].title, '等待法务审核')
+  assert.equal(vm.dwell.rows[0].ageMs, 25 * HOUR)
   assert.equal(vm.dwell.rows[0].cls, 'bad')
   assert.equal(vm.dwell.refH, 24)
   assert.ok(Math.abs(vm.dwell.maxH - 25 * 1.15) < 0.001)

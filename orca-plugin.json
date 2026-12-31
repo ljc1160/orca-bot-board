@@ -1,9 +1,9 @@
 {
   "manifestVersion": 2,
   "id": "bot-board",
-  "name": "工作台看板",
-  "version": "0.1.0",
-  "description": "在右侧边栏只读汇总本机所有 Bot 的开放 Items（待你确认、进行中、等待中、计划中）：状态分布、滞留排行、历史趋势，点击任务跳转到 Orca 详情。",
+  "name": "工作台看板 · Workbench Board",
+  "version": "0.2.0",
+  "description": "在 Orca 侧边栏只读汇总本机 Bot 开放 Items（待你确认/进行中/等待中/计划中），含状态分布、滞留排行、趋势与跳转。Read-only sidebar board of local Bot open items (needs you / in progress / waiting / planned) with charts and deep links.",
   "author": {
     "name": "ljc1160",
     "url": "https://github.com/ljc1160"
@@ -20,7 +20,7 @@
     "panels": [
       {
         "id": "board",
-        "title": "工作台看板",
+        "title": "工作台看板 · Workbench Board",
         "icon": "bar-chart-3",
         "entry": "src/panel.html",
         "ui": "html"
@@ -28,9 +28,18 @@
     ],
     "settings": [
       {
+        "key": "language",
+        "title": "语言 / Language",
+        "description": "自动跟随 Orca 语言，或固定为简体中文 / English。Auto follows Orca; or pick 简体中文 / English.",
+        "type": "string",
+        "default": "auto",
+        "enum": ["auto", "zh", "en"],
+        "enumLabels": ["自动 / Auto", "简体中文", "English"]
+      },
+      {
         "key": "refreshSeconds",
-        "title": "自动刷新间隔（秒）",
-        "description": "面板打开时重新读取 Bot Items 的间隔。",
+        "title": "自动刷新间隔（秒） / Refresh interval (s)",
+        "description": "面板打开时重新读取 Bot Items 的间隔。How often to reload Bot Items while the panel is open.",
         "type": "integer",
         "default": 60,
         "minimum": 15,
@@ -38,8 +47,8 @@
       },
       {
         "key": "historyMinutes",
-        "title": "趋势采样间隔（分钟）",
-        "description": "两次趋势快照之间的最小间隔，最多保留 144 条。",
+        "title": "趋势采样间隔（分钟） / History interval (min)",
+        "description": "两次趋势快照之间的最小间隔，最多保留 144 条。Minimum gap between trend snapshots; keeps up to 144.",
         "type": "integer",
         "default": 30,
         "minimum": 5,
@@ -47,8 +56,8 @@
       },
       {
         "key": "cliPath",
-        "title": "Orca CLI 路径",
-        "description": "留空时依次使用 ORCA_CLI_COMMAND 环境变量或 PATH 中的 orca。",
+        "title": "Orca CLI 路径 / Orca CLI path",
+        "description": "留空时依次使用 ORCA_CLI_COMMAND 环境变量或 PATH 中的 orca。When empty, uses ORCA_CLI_COMMAND, then orca on PATH.",
         "type": "string",
         "default": "",
         "maxLength": 500,
@@ -56,8 +65,8 @@
       },
       {
         "key": "demo",
-        "title": "演示数据",
-        "description": "开启后只显示内置合成演示数据，不调用 orca CLI。",
+        "title": "演示数据 / Demo data",
+        "description": "开启后只显示内置合成演示数据，不调用 orca CLI。Show built-in synthetic demo data without calling orca CLI.",
         "type": "boolean",
         "default": false
       }

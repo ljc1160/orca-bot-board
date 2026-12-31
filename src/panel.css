@@ -238,6 +238,27 @@ a {
   line-height: 1;
 }
 
+.lang-select {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 3px 4px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  max-width: 96px;
+  cursor: pointer;
+}
+
+.lang-select:hover {
+  border-color: var(--ink-2);
+}
+
+.lang-select:focus-visible {
+  outline: 2px solid var(--progress);
+  outline-offset: 2px;
+}
+
 .refresh-btn.spinning .refresh-icon {
   animation: spin 0.8s linear infinite;
 }
