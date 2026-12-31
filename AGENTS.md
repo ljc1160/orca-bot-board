@@ -1,6 +1,6 @@
 # AGENTS.md
 
-本仓库是一个 Orca 插件（`orca-plugin.json` 在根目录）。面向使用者的中文/英文介绍、安装与权限说明见 `README.md` 与 `README.en.md`。
+本仓库是一个 Orca 插件（`orca-plugin.json` 在根目录）。面向使用者的介绍、安装与权限说明见 `README.md`（英文，默认）与 `README.zh-CN.md`（简体中文）。
 
 ## 结构
 

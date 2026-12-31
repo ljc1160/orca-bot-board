@@ -1,135 +1,133 @@
-# 工作台看板 · Workbench Board（Orca 插件）
+# Workbench Board · 工作台看板 (Orca plugin)
 
-[English README](./README.en.md)
+[简体中文](./README.zh-CN.md)
 
-在 Orca 右侧边栏只读汇总本机所有 Bot 的开放 Items：**待你确认 / 进行中 / 等待中 / 计划中**（英文：Needs you / In progress / Waiting / Planned）。支持简体中文与英文界面，保留原网页看板的四个分组、状态排序、KPI、告警条、环形分布、滞留排行、历史趋势与 `orca://` 深链跳转，并适配侧边栏宽度（220px 起）与 Orca 明暗主题。
+A read-only Orca sidebar panel that summarizes the open Items of every local Bot: **Needs you / In progress / Waiting / Planned** (Chinese: 待你确认 / 进行中 / 等待中 / 计划中). The interface is available in English and Simplified Chinese, keeps the original four groups, ordering, KPIs, alert bar, donut, dwell ranking, trend chart and `orca://` deep links, and adapts to the sidebar width (from 220px) and Orca's light/dark themes.
 
-## 语言 / Language
+## Language
 
-- 面板右上角提供 **自动 / 简体中文 / English** 切换，默认「自动」；切换后界面即时更新，并保存到插件设置 `language`（也可在 Orca 设置 → 插件中修改，面板会同步更新）。
-- **自动**：Orca 提供合法可靠的界面语言（`orca.locale`）时跟随 Orca；否则使用运行环境语言（`navigator.language`）；`zh` 系列一律回退简体中文，其余回退英文。两者都不可用（均非法或缺失）时回退英文。
-- 覆盖范围：状态标题、计数与 KPI 提示、告警、刷新/加载/空态/错误/过期快照、图表标题与图例、时间与相对时长、交互反馈、无障碍标签（`aria-label` / `lang`）。
-- **Bot 名称、Item 标题和原始用户内容始终保留原文**，不翻译也不改写。
-- 英文状态名与 Orca 自身保持一致：Needs you / In progress / Waiting / Planned。
-- manifest 的插件名称、简介与设置项使用简洁双语静态文本（例如「语言 / Language」）。
+- A **Auto / 简体中文 / English** selector sits in the panel header, defaulting to Auto. Switching updates the panel immediately and is saved to the plugin setting `language` (you can also change it under Orca Settings → Plugins; open panels follow along).
+- **Auto**: follows Orca when it provides a valid, reliable UI locale (`orca.locale`); otherwise uses the runtime environment language (`navigator.language`); any `zh-*` tag falls back to Simplified Chinese and everything else to English. If neither source is valid, it falls back to English.
+- Localized surfaces: status titles, counts and KPI hints, alerts, refresh/loading/empty states, errors and stale snapshots, chart titles and legends, times and relative durations, interactive feedback and accessibility labels (`aria-label` / `lang`).
+- **Bot names, Item titles and raw user content are always shown verbatim** — never translated or rewritten.
+- English status names match Orca itself: Needs you / In progress / Waiting / Planned.
+- Because manifest names and settings are static text, the plugin name, description and setting labels use concise bilingual labels (for example “语言 / Language”).
 
-## 数据从哪里来
+## Where the data comes from
 
-Orca 插件 Host API 目前没有 Bot Items 接口，因此插件用 `trusted-worker`（独立的 Node.js 进程）只读调用与原有看板相同的本机 CLI 命令：
+Orca's plugin Host API has no Bot Items methods yet, so the plugin uses a `trusted-worker` (a separate Node.js process) to call the same local CLI commands read-only:
 
 - `orca bot list --json`
-- `orca bot item list --bot <name> --json --limit 100`（按游标分页）
+- `orca bot item list --bot <name> --json --limit 100` (cursor pagination)
 
-`bot item list` 默认只返回四类开放 Items（Needs you / In progress / Waiting / Planned），与 `--all` 的开放项覆盖一致（已用本机 CLI 帮助与全部 Bot 对比验证），因此不传 `--all`。不读取数据库文件，不修改任何 Bot、Item、自动化或其他配置。读到四个开放状态后在插件内完成分组、计数、告警、图表与文案本地化。
+`bot item list` returns only the four open Item states by default (Needs you / In progress / Waiting / Planned), which covers exactly the same open items as `--all` (verified against the CLI help and every Bot on the machine), so `--all` is not passed. No database files are read and no Bots, Items, automations or other configuration are modified. Grouping, counts, alerts, charts and all localization happen inside the plugin.
 
-## 功能
+## Features
 
-- **四个分组**：待你确认（待拍板徽标）、进行中（超过 4 小时无活动标「停滞」）、等待中（20–24 小时「临近超时」、≥24 小时「超时」）、计划中。
-- **状态总览**：四张 KPI 卡片，可点击跳到对应分组；异常时显示提醒条（超时 / 停滞 / 临近超时）。
-- **可视化**：状态分布环形图、滞留时长排行（前 5 条 + 参考线）、开放趋势曲线（最多 48 个采样点）。
-- **跳转**：点击任务行或滞留排行条目，在 Orca 中打开对应 Item 详情（`orca://bot/<botId>?botItem=<n>`）。
-- **刷新**：面板打开时按「自动刷新间隔」拉取最新数据，右上角可手动刷新；趋势快照按「趋势采样间隔」累积，保存在插件自己的存储里（最多 144 条）。
-- **演示模式**：设置中开启「演示数据」后只显示内置合成演示数据，不调用 `orca` CLI，适合首次安装后预览界面。
-- **主题与宽度**：使用 Orca 的 `--orca-*` 主题变量和明暗类；在 220px–1000px 宽度下，中英文界面均无横向溢出。
+- **Four groups**: Needs you (with a “Your call” badge), In progress (>4h without activity → “Stalled”), Waiting (20–24h “Near timeout”, ≥24h “Overdue”), Planned.
+- **Overview**: four clickable KPI cards that jump to their group, plus an alert bar for overdue / stalled / near-timeout items.
+- **Charts**: status donut, top-5 dwell ranking with a reference tick, open-items trend line (up to 48 samples).
+- **Deep links**: click a task row or a dwell-rank row to open the Item in Orca (`orca://bot/<botId>?botItem=<n>`).
+- **Refresh**: reloads on “Refresh interval” while the panel is open, plus a manual Refresh button; trend snapshots accumulate every “History interval” in the plugin's own storage (up to 144 points).
+- **Demo mode**: enabling “Demo data” shows built-in synthetic demo data without calling the `orca` CLI.
+- **Themes & width**: uses Orca's `--orca-*` theme variables and light/dark class; both languages fit without horizontal overflow from 220px to 1000px.
 
-## 安装
+## Install
 
-需要 Orca `>= 1.4.246` 并已在 设置 → Plugins 中启用插件。
+Requires Orca `>= 1.4.246` with plugins enabled under Settings → Plugins.
 
-### 从 GitHub 安装（社区版）
+### From GitHub (community release)
 
 ```sh
 orca plugin install ljc1160/orca-bot-board
 ```
 
-也可以固定版本：`orca plugin install ljc1160/orca-bot-board@v0.2.1`。
+Pin a version if you prefer: `orca plugin install ljc1160/orca-bot-board@v0.2.1`.
 
-### 从本地文件夹安装
+### From a local folder
 
 ```sh
 orca plugin install /path/to/orca-bot-board
 ```
 
-### 开发调试（不安装，直接加载文件夹）
+### Development (load the folder without installing)
 
 ```sh
 orca plugin dev load /path/to/orca-bot-board
 orca plugin open local.bot-board --panel board
 ```
 
-`dev load` / `install` 首次会返回 `approval_required`（退出码 3）并给出指纹与授权清单；确认来源与权限后加上 `--approve <fingerprint>` 才会真正启用。`orca plugin dev unload /path/to/orca-bot-board` 可移除开发加载。
+The first `dev load` / `install` exits with `approval_required` (exit code 3) and prints the permissions and a fingerprint; add `--approve <fingerprint>` only after reviewing the source and permissions. `orca plugin dev unload /path/to/orca-bot-board` removes a development load.
 
-### 从旧版本更新
+### Updating from an older version
 
-- 同一来源、且没有新增权限的更新会保留已有授权（Orca `plugin update --help`：`An update that asks for no new access, from the same repository, keeps its approval`）；增加权限、新增设置/命令/快捷方式/面板或切换来源时，Orca 会返回 `approval_required` 并保持当前运行的版本不变，直到确认新的 `--approve <fingerprint>`。
-  - 本地目录安装（`local.bot-board`）：`orca plugin update local.bot-board --json` 会重新复制当初安装的文件夹；同源更新需把新版本文件放进该文件夹后执行。
-  - GitHub 版本标签或社区目录安装（`ljc1160.bot-board`）：`orca plugin update ljc1160.bot-board --json` 会移动到最新版本标签（如 `v0.2.1`）。
-- **v0.1.0 → v0.2.x（0.2.0 / 0.2.1）**：能力、执行级别与面板未变，但新增了设置项 `language`。实测用 v0.2.x 安装包请求安装时 Orca 返回 `approval_required`，提示 `Updating … asks for more access: new settings.`（同时本次本地目录也换了路径），因此需要重新确认一次新的指纹；当前运行的 v0.1.0 在批准前保持可用，不会被替换或额外安装第二份。
+- An update from the same source that asks for no new access keeps its existing approval (Orca `plugin update --help`: `An update that asks for no new access, from the same repository, keeps its approval`). An update that grows access, adds settings/commands/shortcuts/panels, or moves to another source fails with `approval_required` and leaves the running version untouched until the new `--approve <fingerprint>` is confirmed.
+  - Local-folder install (`local.bot-board`): `orca plugin update local.bot-board --json` re-copies the folder you originally installed from; put the new version into that folder and run it.
+  - GitHub tag or community catalog install (`ljc1160.bot-board`): `orca plugin update ljc1160.bot-board --json` moves to the newest version tag (for example `v0.2.1`).
+- **v0.1.0 → v0.2.x（0.2.0 / 0.2.1）**: capabilities, execution profile and panel are unchanged, but v0.2.x adds the `language` setting. Requesting an install of the v0.2.x package reports `approval_required`: `Updating … asks for more access: new settings.` (the local-folder path also differed), so a new fingerprint has to be confirmed once. The running v0.1.0 stays usable until then and no second copy is installed.
 
-## 权限与来源
+## Permissions and source
 
-本插件使用 `trusted-worker` 执行级别：Orca 会在本机以当前用户身份启动一个独立的 Node.js 进程来运行 `src/worker.ts`。它会：
+This plugin uses the `trusted-worker` execution profile: Orca starts a separate Node.js process on this machine as your user to run `src/worker.ts`. It:
 
-- 执行 `orca` CLI 的只读命令（`bot list`、`bot item list`），默认取 `ORCA_CLI_COMMAND` 或 PATH 中的 `orca`，也可在设置中填写可执行文件路径；
-- 在跳转任务时调用系统 URL 打开器（macOS `open`、Linux `xdg-open`、Windows `cmd /c start`）打开经过校验的 `orca://bot/...` 深链；
-- 使用声明的两项能力：`storage:own`（保存趋势快照与最近一次读取结果）、`settings:own`（读取插件设置，包括面板语言）。
+- runs read-only `orca` CLI commands (`bot list`, `bot item list`), using `ORCA_CLI_COMMAND` or `orca` on PATH by default, or the executable path configured in settings;
+- opens validated `orca://bot/...` deep links through the system URL opener (macOS `open`, Linux `xdg-open`, Windows `cmd /c start`) when you click an item;
+- uses two declared capabilities: `storage:own` (trend snapshots and the last successful read) and `settings:own` (plugin settings, including the panel language).
 
-不联网、不读取任意文件、不调用其他 Host API。仓库内只包含通用源码、文档与合成演示数据，不含任何真实看板数据、历史快照、个人路径或凭据。
+No network access, no arbitrary file reads and no other Host API calls. The repository contains only generic source code, documentation and synthetic demo data — no real board data, history snapshots, personal paths or credentials.
 
-### 「Orca CLI 路径」的执行含义
+### What the “Orca CLI path” setting means
 
-设置项 `cliPath`（界面名称「Orca CLI 路径 / Orca CLI path」）会被 worker 直接作为可执行文件交给 `execFile` 启动，不经过 shell，因此不会被解析为命令行参数、不会展开 `~` 或环境变量。留空时依次使用环境变量 `ORCA_CLI_COMMAND` 与 PATH 中的 `orca`；填写时请给出可执行文件的绝对路径（或 PATH 中可解析的命令名）。worker 以当前用户身份运行它，并只传入只读参数 `bot list --json`、`bot item list --bot <name> --json --limit 100`。
+`cliPath` is passed straight to `execFile` as the executable, without a shell: it is not parsed as command-line arguments and `~` or environment variables are not expanded. When empty, the worker tries `ORCA_CLI_COMMAND` and then `orca` on PATH; when set, provide an absolute path to the executable (or a command name resolvable on PATH). The worker runs it as your user with only the read-only arguments `bot list --json` and `bot item list --bot <name> --json --limit 100`.
 
-## 设置
+## Settings
 
-| 设置 | 默认 | 说明 |
+| Setting | Default | Description |
 | --- | --- | --- |
-| 语言 / Language | `auto` | `auto` 跟随 Orca / 运行环境；`zh` 简体中文；`en` English。面板内切换会写回此设置。 |
-| 自动刷新间隔（秒） / Refresh interval (s) | `60` | 面板打开时拉取数据的间隔，15–3600。 |
-| 趋势采样间隔（分钟） / History interval (min) | `30` | 两次趋势快照的最小间隔，5–720；最多保留 144 条。 |
-| Orca CLI 路径 / Orca CLI path | 空 | 留空时依次使用 `ORCA_CLI_COMMAND`、PATH 中的 `orca`；填写后作为可执行文件路径直接执行（不经过 shell）。 |
-| 演示数据 / Demo data | 关 | 开启后仅显示合成演示数据，不执行 `orca` CLI。 |
+| 语言 / Language | `auto` | `auto` follows Orca / the runtime; `zh` Simplified Chinese; `en` English. Switching in the panel writes this setting. |
+| 自动刷新间隔（秒） / Refresh interval (s) | `60` | Reload interval while the panel is open, 15–3600. |
+| 趋势采样间隔（分钟） / History interval (min) | `30` | Minimum gap between trend snapshots, 5–720; keeps up to 144. |
+| Orca CLI 路径 / Orca CLI path | empty | Empty: `ORCA_CLI_COMMAND`, then `orca` on PATH. Set: executed directly as the executable path (no shell). |
+| 演示数据 / Demo data | off | Shows only synthetic demo data without running the `orca` CLI. |
 
-## 刷新与趋势说明
+## Refresh and history
 
-- 面板每次打开会立即读取一次，之后按「自动刷新间隔」自动更新；点击右上角「刷新 / Refresh」强制重读。
-- 趋势快照只在成功读取后按「趋势采样间隔」记录（同一分钟内重复读取会更新当前点）。与原网页版由 Bot 自动化每 30 分钟离线生成不同，插件没有后台定时器：面板未打开时不会产生新快照。若读取失败，会回退显示上一次成功的数据并标注「上次数据 / Last data」。
-- 原看板固定按 UTC+8 显示时间；插件使用运行 Orca 的本机时区，便于其他安装者使用。
-- 原看板的「每小时自动刷新」文案已替换为实际的刷新间隔显示。
+- The panel reads once when opened, then refreshes every “Refresh interval”; the header Refresh button forces a fresh read.
+- A trend snapshot is recorded only after a successful read at most once per “History interval” (repeated reads in the same minute update that point). Unlike the original web board's offline 30-minute Bot automation, the plugin has no background timer: no snapshots accrue while the panel is closed. If a read fails, the last successful data is shown with a “Last data” badge.
+- The original board displayed UTC+8; the plugin uses the local time zone of the machine running Orca.
+- The original “refreshes hourly” label is replaced with the actual refresh interval.
 
-## 错误提示与隐私
+## Errors and privacy
 
-- 面板只显示稳定的错误码（如 `cli_unavailable`、`cli_timeout`、`cli_failed`、`cli_invalid_output`、`cli_error`、`action_failed`、`invalid_params`）与对应的中/英文简洁提示。
-- 不回显完整本机路径、原始 stderr、命令行参数、Bot 名称或 CLI 原始错误文本。
-- 单个 Bot 读取失败时继续显示其余数据，只提示失败数量，不列出 Bot 名称。
+- The panel shows only stable error codes (e.g. `cli_unavailable`, `cli_timeout`, `cli_failed`, `cli_invalid_output`, `cli_error`, `action_failed`, `invalid_params`) with concise localized messages.
+- It never echoes full local paths, raw stderr, command-line arguments, Bot names or raw CLI error text.
+- If one Bot fails to load, the rest of the data is still shown and only the failure count is reported — Bot names are not listed.
 
-## 开发
+## Development
 
 ```sh
-orca plugin types .      # 生成 .orca/types/ 类型（不提交；首次克隆或修改 manifest 后需运行）
+orca plugin types .      # generate .orca/types/ (not committed; run after cloning or changing the manifest)
 orca plugin validate .
-orca plugin test .       # node:test：分组、计数、历史快照、CLI 解析、错误净化、i18n 词典与语言解析、worker 流程
-orca plugin check .      # 校验 manifest 与权限声明
-npx tsc -p .             # 类型检查（依赖上一步生成的 .orca/types）
+orca plugin test .       # node:test: grouping, counts, history, CLI parsing, error sanitization, i18n + locale resolution, worker
+orca plugin check .      # validate manifest and permissions
+npx tsc -p .             # type check (uses .orca/types generated above)
 orca plugin dev watch . --check --shot .orca/shots
 ```
 
-## 发布
+## Releasing
 
-发布（由维护者在确认后执行）：
+1. Push to the public GitHub repository `ljc1160/orca-bot-board` and keep `version` in `orca-plugin.json` in sync;
+2. `git tag v<version> && git push --tags`;
+3. Add the `orca-plugin` topic (the community directory lists public repositories with the topic and a `vX.Y.Z` tag automatically);
+4. Run `orca plugin release-entry . --json` and paste the output into the community catalog listing entry.
 
-1. 推送到公开 GitHub 仓库 `ljc1160/orca-bot-board` 并确认 `version` 与 `orca-plugin.json` 一致；
-2. `git tag v<version> && git push --tags`；
-3. 为仓库添加 `orca-plugin` topic（社区目录按公开仓库 + topic + `vX.Y.Z` tag 自动收录）；
-4. 运行 `orca plugin release-entry . --json`，把输出粘贴到社区目录的收录入口。
+## Known limitations
 
-## 已知限制
+- Reads only Bot Items on the local Orca host; Bots on remote or paired hosts are not included.
+- Shows the four open states above; there is no separate “done but not closed” group (matching the current dashboard definition — such work must be an open Item to appear).
+- Deep links rely on the OS handling the `orca://` scheme; on machines without a desktop opener the panel reports a failure.
+- No screenshots are bundled in the repository; UI verification uses `orca plugin check` / `dev watch --shot` and local previews.
 
-- 仅读取本机 Orca 的 Bot Items；远程/配对主机上的 Bot 不会出现。
-- 只会展示上述四种开放状态；没有独立的「已完成未收尾 / 待收尾」分组（与原看板当前口径一致，需要它出现时应先作为开放 Item 存在）。
-- 跳转依赖操作系统对 `orca://` 协议的处理；在无桌面环境的机器上会提示打开失败。
-- 不在仓库内附带截图；界面验证由 `orca plugin check` / `dev watch --shot` 与本地预览完成。
-
-## 许可
+## License
 
 MIT
