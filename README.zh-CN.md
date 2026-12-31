@@ -42,7 +42,7 @@ Orca 插件 Host API 目前没有 Bot Items 接口，因此插件用 `trusted-wo
 orca plugin install ljc1160/orca-bot-board
 ```
 
-也可以固定版本：`orca plugin install ljc1160/orca-bot-board@v0.2.1`。
+也可以固定版本：`orca plugin install ljc1160/orca-bot-board@v0.1.0`。
 
 ### 从本地文件夹安装
 
@@ -63,8 +63,8 @@ orca plugin open local.bot-board --panel board
 
 - 同一来源、且没有新增权限的更新会保留已有授权（Orca `plugin update --help`：`An update that asks for no new access, from the same repository, keeps its approval`）；增加权限、新增设置/命令/快捷方式/面板或切换来源时，Orca 会返回 `approval_required` 并保持当前运行的版本不变，直到确认新的 `--approve <fingerprint>`。
   - 本地目录安装（`local.bot-board`）：`orca plugin update local.bot-board --json` 会重新复制当初安装的文件夹；同源更新需把新版本文件放进该文件夹后执行。
-  - GitHub 版本标签或社区目录安装（`ljc1160.bot-board`）：`orca plugin update ljc1160.bot-board --json` 会移动到最新版本标签（如 `v0.2.1`）。
-- **v0.1.0 → v0.2.x（0.2.0 / 0.2.1）**：能力、执行级别与面板未变，但新增了设置项 `language`。实测用 v0.2.x 安装包请求安装时 Orca 返回 `approval_required`，提示 `Updating … asks for more access: new settings.`（同时本次本地目录也换了路径），因此需要重新确认一次新的指纹；当前运行的 v0.1.0 在批准前保持可用，不会被替换或额外安装第二份。
+  - GitHub 版本标签或社区目录安装（`ljc1160.bot-board`）：`orca plugin update ljc1160.bot-board --json` 会移动到最新版本标签（如 `v0.1.0`）。
+- **本次发布（`v0.1.0`）** 包含中英文双语界面。权限清单保持 `trusted-worker` + `storage:own` + `settings:own` + 面板「工作台看板 · Workbench Board」，并新增声明设置项 `language`（`auto` / `zh` / `en`）。Orca 会把新增设置项或不同来源路径视为新增权限，因此从更早的构建更新时会要求重新确认 `--approve <fingerprint>`；在此之前原有运行版本保持可用，也不会额外安装第二份。
 
 ## 权限与来源
 

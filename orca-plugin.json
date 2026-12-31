@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "bot-board",
   "name": "工作台看板 · Workbench Board",
-  "version": "0.2.1",
+  "version": "0.1.0",
   "description": "在 Orca 侧边栏只读汇总本机 Bot 开放 Items（待你确认/进行中/等待中/计划中），含状态分布、滞留排行、趋势与跳转。Read-only sidebar board of local Bot open items (needs you / in progress / waiting / planned) with charts and deep links.",
   "author": {
     "name": "ljc1160",
@@ -33,8 +33,16 @@
         "description": "自动跟随 Orca 语言，或固定为简体中文 / English。Auto follows Orca; or pick 简体中文 / English.",
         "type": "string",
         "default": "auto",
-        "enum": ["auto", "zh", "en"],
-        "enumLabels": ["自动 / Auto", "简体中文", "English"]
+        "enum": [
+          "auto",
+          "zh",
+          "en"
+        ],
+        "enumLabels": [
+          "自动 / Auto",
+          "简体中文",
+          "English"
+        ]
       },
       {
         "key": "refreshSeconds",
@@ -78,6 +86,24 @@
     },
     {
       "kind": "settings:own"
+    }
+  ],
+  "cover": {
+    "path": "assets/cover.png",
+    "alt": "Illustration of the Workbench Board plugin: a dark dashboard window with a status donut, legend rows and a rising trend line."
+  },
+  "screenshots": [
+    {
+      "path": "assets/screenshot-en.png",
+      "alt": "Workbench Board panel in English with all-English synthetic demo data: open-item KPIs, status donut, longest dwell ranking and trend chart.",
+      "caption": "All-English UI and synthetic demo data: status distribution, dwell ranking and open-items trend.",
+      "theme": "light"
+    },
+    {
+      "path": "assets/screenshot-zh-CN.png",
+      "alt": "工作台看板面板（简体中文、合成演示数据）：开放项 KPI、状态分布环形图、滞留时长排行与开放趋势图。",
+      "caption": "简体中文界面与合成演示数据：状态分布、滞留排行与开放趋势。",
+      "theme": "light"
     }
   ]
 }
