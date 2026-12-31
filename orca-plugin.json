@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "bot-board",
   "name": "工作台看板 · Workbench Board",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "在 Orca 侧边栏只读汇总本机 Bot 开放 Items（待你确认/进行中/等待中/计划中），含状态分布、滞留排行、趋势与跳转。Read-only sidebar board of local Bot open items (needs you / in progress / waiting / planned) with charts and deep links.",
   "author": {
     "name": "ljc1160",

@@ -47,7 +47,7 @@ orca plugin inspect .
 orca plugin release-entry .
 ```
 
-`dev load` / 全新 `install` / 增加权限或更换来源的更新需要用户确认 `--approve <fingerprint>`；同来源且无新增权限的 `plugin update` 保留已有授权。不要在用户未明确同意时代传 `--approve`。
+`dev load` / 全新 `install` / 增加权限、新增设置项或更换来源的更新需要用户确认 `--approve <fingerprint>`；同来源且无新增权限的 `plugin update` 保留已有授权。不要在用户未明确同意时代传 `--approve`。
 
 ## 发布检查
 

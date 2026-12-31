@@ -42,7 +42,7 @@ Requires Orca `>= 1.4.246` with plugins enabled under Settings → Plugins.
 orca plugin install ljc1160/orca-bot-board
 ```
 
-Pin a version if you prefer: `orca plugin install ljc1160/orca-bot-board@v0.2.0`.
+Pin a version if you prefer: `orca plugin install ljc1160/orca-bot-board@v0.2.1`.
 
 ### From a local folder
 
@@ -61,10 +61,10 @@ The first `dev load` / `install` exits with `approval_required` (exit code 3) an
 
 ### Updating from an older version
 
-- An update from the same source that asks for no new access keeps its existing approval (Orca `plugin update --help`: `An update that asks for no new access, from the same repository, keeps its approval`). v0.2.0 has exactly the same access list as v0.1.0 (`trusted-worker` + `storage:own` + `settings:own` + the same panel).
+- An update from the same source that asks for no new access keeps its existing approval (Orca `plugin update --help`: `An update that asks for no new access, from the same repository, keeps its approval`). An update that grows access, adds settings/commands/shortcuts/panels, or moves to another source fails with `approval_required` and leaves the running version untouched until the new `--approve <fingerprint>` is confirmed.
   - Local-folder install (`local.bot-board`): `orca plugin update local.bot-board --json` re-copies the folder you originally installed from; put the new version into that folder and run it.
-  - GitHub tag or community catalog install (`ljc1160.bot-board`): `orca plugin update ljc1160.bot-board --json` moves to the newest version tag (for example `v0.2.0`).
-- An update that grows access, raises the execution level, adds commands/shortcuts/panels, or moves to another repository fails with `approval_required` and leaves the running version untouched until the new `--approve <fingerprint>` is confirmed. A fresh install gets a new fingerprint bound to plugin, version, files and access.
+  - GitHub tag or community catalog install (`ljc1160.bot-board`): `orca plugin update ljc1160.bot-board --json` moves to the newest version tag (for example `v0.2.1`).
+- **v0.1.0 → v0.2.x（0.2.0 / 0.2.1）**: capabilities, execution profile and panel are unchanged, but v0.2.x adds the `language` setting. Requesting an install of the v0.2.x package reports `approval_required`: `Updating … asks for more access: new settings.` (the local-folder path also differed), so a new fingerprint has to be confirmed once. The running v0.1.0 stays usable until then and no second copy is installed.
 
 ## Permissions and source
 
